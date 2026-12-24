@@ -13,13 +13,7 @@ import toml
 from ksproject_studio.libs.config_handler import ConfigHandler
 from ksproject_studio.libs.env_store import load_env, save_env
 from ksproject_studio.libs.folder_picker import _build_zenity_filters, _pick_file_linux
-from ksproject_studio.libs.native_frame import (
-    _NET_WM_MOVERESIZE_MOVE,
-    _NET_WM_MOVERESIZE_SIZE_BOTTOMRIGHT,
-    _NET_WM_STATE_ADD,
-    _NET_WM_STATE_REMOVE,
-    NativeFrame,
-)
+from ksproject_studio.libs.native_frame import NativeFrame
 from ksproject_studio.libs.fetch_permissions import (
     COMMON_ANDROID_PERMISSIONS,
     AndroidPermissionAPI,
@@ -276,52 +270,34 @@ class TestConfigHandler(unittest.TestCase):
 
 
 class TestNativeFrameCrossPlatform(unittest.TestCase):
-    def test_edge_detection_and_linux_x11_dispatch(self) -> None:
-        frame = NativeFrame(border_width=6, min_width=1040, min_height=640)
+    def test_linux_custom_titlebar_and_resize_cursors(self) -> None:
+        frame = NativeFrame(border_width=5, titlebar_border=8, min_width=1040, min_height=640)
+        header = mock.MagicMock()
         with (
             mock.patch("ksproject_studio.libs.native_frame.Window") as fake_win,
             mock.patch("ksproject_studio.libs.native_frame._SYSTEM", "Linux"),
-            mock.patch("ksproject_studio.libs.native_frame.is_wayland_session", return_value=False),
         ):
             fake_win.size = (1200, 720)
-            fake_win.dpi = 96.0
-            self.assertEqual(frame.detect_edge(2, 718), "top_left")
-            self.assertEqual(frame.detect_edge(1198, 2), "bottom_right")
-            self.assertEqual(frame.detect_edge(600, 2), "bottom")
-            self.assertEqual(frame.detect_edge(600, 718), "top")
-            self.assertEqual(frame.detect_edge(2, 360), "left")
-            self.assertEqual(frame.detect_edge(1198, 360), "right")
-            self.assertIsNone(frame.detect_edge(600, 360))
+            self.assertEqual(frame.detect_cursor(2, 718), "size_nwse")
+            self.assertEqual(frame.detect_cursor(1198, 718), "size_nesw")
+            self.assertEqual(frame.detect_cursor(2, 2), "size_nesw")
+            self.assertEqual(frame.detect_cursor(1198, 2), "size_nwse")
+            self.assertEqual(frame.detect_cursor(600, 2), "size_ns")
+            self.assertEqual(frame.detect_cursor(600, 718), "size_ns")
+            self.assertEqual(frame.detect_cursor(2, 360), "size_we")
+            self.assertEqual(frame.detect_cursor(1198, 360), "size_we")
+            self.assertEqual(frame.detect_cursor(600, 360), "arrow")
 
-            frame._x11_active = True
-            frame._hwnd = 12345
-            frame._x11 = mock.MagicMock()
-            frame._x11.moveresize.return_value = True
-            frame._x11.set_maximized.return_value = True
-            frame._x11.atom.side_effect = lambda n: {
-                b"_NET_WM_STATE_MAXIMIZED_HORZ": 10,
-                b"_NET_WM_STATE_MAXIMIZED_VERT": 20,
-                b"_NET_WM_STATE_HIDDEN": 30,
-            }.get(n, 0)
-            frame._x11.get_wm_state_atoms.return_value = set()
-
-            frame.drag_window()
-            frame._x11.moveresize.assert_called_with(12345, _NET_WM_MOVERESIZE_MOVE)
-
-            touch = mock.MagicMock(pos=(1198, 2), button="left")
-            self.assertTrue(frame._on_posix_touch_down(fake_win, touch))
-            frame._x11.moveresize.assert_called_with(12345, _NET_WM_MOVERESIZE_SIZE_BOTTOMRIGHT)
+            frame.apply(header_widget=header)
+            fake_win.set_custom_titlebar.assert_called_once_with(header)
 
             self.assertTrue(frame.toggle_maximize())
-            frame._x11.set_maximized.assert_called_with(12345, _NET_WM_STATE_ADD)
-            frame._x11.get_wm_state_atoms.return_value = {10, 20}
+            fake_win.maximize.assert_called_once()
             self.assertTrue(frame.is_maximized())
-            self.assertIsNone(frame.detect_edge(2, 2))
+            self.assertEqual(frame.detect_cursor(2, 2), "arrow")
             self.assertFalse(frame.toggle_maximize())
-            frame._x11.set_maximized.assert_called_with(12345, _NET_WM_STATE_REMOVE)
-
-            frame._x11.get_wm_state_atoms.return_value = {30}
-            self.assertTrue(frame.is_minimized())
+            fake_win.restore.assert_called_once()
+            frame.restore()
 
 
 class TestLinuxFilePicker(unittest.TestCase):

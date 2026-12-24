@@ -43,10 +43,6 @@ class StudioHeader(CRelativeLayout):
                 return False
         return True
 
-    def in_drag_area(self, x: float, y: float) -> bool:
-        """Kivy custom_titlebar hook used on Linux Wayland compositors."""
-        return self.collide_point(x, y)
-
     def on_touch_down(self, touch):
         if super().on_touch_down(touch):
             return True
@@ -57,7 +53,7 @@ class StudioHeader(CRelativeLayout):
                     app.toggle_maximize()
                 return True
             if hasattr(app, "drag_window"):
-                app.drag_window(touch=touch)
+                app.drag_window()
             return True
         return False
 

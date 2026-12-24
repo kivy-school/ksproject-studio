@@ -81,14 +81,12 @@ Config.set("graphics", "minimum_width", str(MIN_WIDTH))
 Config.set("graphics", "minimum_height", str(MIN_HEIGHT))
 Config.set("graphics", "resizable", "1")
 # Windows keeps WS_CAPTION|WS_THICKFRAME via NativeFrame (DWM shadow + Aero Snap).
-# Linux/macOS run borderless=1; Wayland additionally uses SDL custom_titlebar hit-test.
-Config.set("graphics", "borderless", "0" if platform.system() == "Windows" else "1")
-_is_wayland = platform.system() == "Linux" and (
-    os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland"
-    or (bool(os.environ.get("WAYLAND_DISPLAY")) and not os.environ.get("DISPLAY"))
-)
-if _is_wayland:
+# Linux/macOS use Kivy/SDL2 custom_titlebar with an 8px resize border (AwferBoard pattern).
+if platform.system() == "Windows":
+    Config.set("graphics", "borderless", "0")
+else:
     Config.set("graphics", "custom_titlebar", "1")
+    Config.set("graphics", "custom_titlebar_border", "8")
 Config.set("graphics", "fullscreen", "0")
 Config.set("input", "mouse", "mouse,multitouch_on_demand")
 
@@ -239,6 +237,8 @@ class KsprojectStudioApp(CarbonApp):
             size=self._on_window_geometry_change,
             left=self._schedule_save_window_state,
             top=self._schedule_save_window_state,
+            on_maximize=self._sync_window_controls,
+            on_restore=self._sync_window_controls,
         )
 
         start_dir = self._initial_dir
@@ -332,8 +332,8 @@ class KsprojectStudioApp(CarbonApp):
             btn_max.icon = "copy" if maximized else "maximize"
             btn_max.tooltip_text = "Restore" if maximized else "Maximize"
 
-    def drag_window(self, touch=None) -> None:
-        self.native_frame.drag_window(touch=touch)
+    def drag_window(self) -> None:
+        self.native_frame.drag_window()
 
     def minimize_window(self, *_args) -> None:
         self.native_frame.minimize()
