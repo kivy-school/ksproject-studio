@@ -1,6 +1,6 @@
 from typing import Literal
 
-from carbonkivy.uix.button import CButtonCircular
+from carbonkivy.uix.button import CButtonCircular, CButtonDanger
 from carbonkivy.uix.loading import CLoadingLayout
 from carbonkivy.uix.modal import CModalCloseButton
 from carbonkivy.uix.notification import CNotificationInline, CNotificationToast
@@ -14,7 +14,7 @@ from kivy.core.window import Window
 from kivy.factory import Factory
 from kivy.input.providers.mouse import MouseMotionEvent
 from kivy.metrics import dp, sp
-from kivy.properties import NumericProperty, ObjectProperty, OptionProperty, StringProperty
+from kivy.properties import BooleanProperty, NumericProperty, ObjectProperty, OptionProperty, StringProperty
 from kivy.uix.modalview import ModalView
 
 from Utility.observer import Observer
@@ -166,10 +166,15 @@ class ModalCloseButton(TooltipMixin, CModalCloseButton):
     pass
 
 
+class DangerIconButton(TooltipMixin, CButtonDanger):
+    pass
+
+
 Factory.register("StudioTooltip", cls=StudioTooltip)
 Factory.register("ShellIconButton", cls=ShellIconButton)
 Factory.register("TrailingIconButton", cls=TrailingIconButton)
 Factory.register("ModalCloseButton", cls=ModalCloseButton)
+Factory.register("DangerIconButton", cls=DangerIconButton)
 
 
 class BanLayout(CLoadingLayout):
@@ -192,29 +197,37 @@ class BanLayout(CLoadingLayout):
 
 
 class LoadingLayout(CLoadingLayout):
+    message = StringProperty("")
+    active = BooleanProperty(True)
 
     def __init__(self, **kwargs) -> None:
         super(LoadingLayout, self).__init__(**kwargs)
 
+    def stop(self) -> None:
+        self.active = False
+        indicator = self.ids.get("indicator")
+        if indicator is not None:
+            indicator.active = False
+
     def on_touch_down(self, touch):
+        if not self.active or self.disabled or self.opacity == 0:
+            return False
         if self.collide_point(*touch.pos):
-            return (
-                True  # Prevent touch events from propagating to the underlying widgets
-            )
+            return True
         return super(LoadingLayout, self).on_touch_down(touch)
 
     def on_touch_move(self, touch: MouseMotionEvent) -> Literal[True] | None:
+        if not self.active or self.disabled or self.opacity == 0:
+            return False
         if self.collide_point(*touch.pos):
-            return (
-                True  # Prevent touch events from propagating to the underlying widgets
-            )
+            return True
         return super(LoadingLayout, self).on_touch_move(touch)
 
     def on_touch_up(self, touch: MouseMotionEvent) -> Literal[True] | None:
+        if not self.active or self.disabled or self.opacity == 0:
+            return False
         if self.collide_point(*touch.pos):
-            return (
-                True  # Prevent touch events from propagating to the underlying widgets
-            )
+            return True
         return super(LoadingLayout, self).on_touch_up(touch)
 
 

@@ -25,60 +25,71 @@
             size_hint: 1, None
             height: dp(1)
 
-        CBoxLayout:
-            orientation: "vertical"
+        RelativeLayout:
             size_hint: 1, 1
-            padding: [dp(20), dp(16), dp(20), dp(16)]
-            spacing: dp(12)
 
             CBoxLayout:
-                orientation: "horizontal"
-                size_hint: 1, None
-                height: dp(48)
+                orientation: "vertical"
+                size_hint: 1, 1
+                pos_hint: {"x": 0, "y": 0}
+                padding: [dp(20), dp(16), dp(20), dp(16)]
                 spacing: dp(12)
 
-                CTextInputLayout:
+                CBoxLayout:
+                    orientation: "horizontal"
                     size_hint: 1, None
                     height: dp(48)
-                    layer_code: 1
+                    spacing: dp(12)
 
-                    CTextInput:
-                        id: filter_input
-                        hint_text: "Filter permissions (e.g. INTERNET, CAMERA)"
-                        multiline: False
-                        on_text: root.filter_perms(self.text)
+                    CTextInputLayout:
+                        size_hint: 1, None
+                        height: dp(48)
+                        layer_code: 1
 
-                    TrailingIconButton:
-                        icon: "renew"
-                        tooltip_text: "Refresh permissions from AOSP"
-                        on_release: root.fetch(True)
+                        CTextInput:
+                            id: filter_input
+                            hint_text: "Filter permissions (e.g. INTERNET, CAMERA)"
+                            multiline: False
+                            on_text: root.filter_perms(self.text)
 
-            CLabel:
-                text: f"{len(root.available_perms)} permissions"
-                style: "label_01"
-                color: app.text_secondary
-                size_hint: 1, None
-                height: self.texture_size[1]
+                        TrailingIconButton:
+                            icon: "renew"
+                            tooltip_text: "Refresh permissions from AOSP"
+                            on_release: root.fetch(True)
 
-            RecycleView:
-                id: rcv
-                do_scroll_x: False
-                size_hint: 1, 1
-                viewclass: "NewPermission"
-                data: root.available_perms
-                scroll_type: ['bars', 'content']
-                bar_width: dp(4)
-                bar_color: app.border_strong_01
-                bar_inactive_color: app.border_subtle_01
-
-                RecycleGridLayout:
+                CLabel:
+                    text: f"{len(root.available_perms)} permissions"
+                    style: "label_01"
+                    color: app.text_secondary
                     size_hint: 1, None
-                    height: self.minimum_height
-                    default_size: None, dp(52)
-                    default_size_hint: 1, None
-                    cols: 1
-                    spacing: dp(8)
-                    padding: [0, 0, dp(8), 0]
+                    height: self.texture_size[1]
+
+                RecycleView:
+                    id: rcv
+                    do_scroll_x: False
+                    size_hint: 1, 1
+                    viewclass: "NewPermission"
+                    data: root.available_perms
+                    scroll_type: ['bars', 'content']
+                    bar_width: dp(4)
+                    bar_color: app.border_strong_01
+                    bar_inactive_color: app.border_subtle_01
+
+                    RecycleGridLayout:
+                        size_hint: 1, None
+                        height: self.minimum_height
+                        default_size: None, dp(52)
+                        default_size_hint: 1, None
+                        cols: 1
+                        spacing: dp(8)
+                        padding: [0, 0, dp(8), 0]
+
+            LoadingLayout:
+                message: "Fetching permissions from AOSP..."
+                active: root.is_fetching
+                pos_hint: {"x": 0, "y": 0}
+                opacity: 1 if root.is_fetching else 0
+                disabled: not root.is_fetching
 
         CDivider:
             size_hint: 1, None

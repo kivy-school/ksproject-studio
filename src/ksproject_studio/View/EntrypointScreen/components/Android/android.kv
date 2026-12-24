@@ -66,7 +66,7 @@
         size_hint: 1, None
         height: dp(1)
 
-    ScrollView:
+    CScrollView:
         size_hint: 1, None
         height: tab_header.height
         do_scroll_y: False
@@ -76,7 +76,7 @@
             id: tab_header
             tab_manager: tab_manager
             adaptive: [True, True]
-            padding: 0
+            padding: dp(8)
 
             CTabHeaderItem:
                 selected: True
@@ -133,7 +133,7 @@
 
         CTab:
             name: "extras"
-            ScrollView:
+            CScrollView:
                 do_scroll_x: False
                 CBoxLayout:
                     orientation: "vertical"
@@ -167,7 +167,7 @@
 
         CTab:
             name: "actions"
-            ScrollView:
+            CScrollView:
                 do_scroll_x: False
                 CBoxLayout:
                     orientation: "vertical"

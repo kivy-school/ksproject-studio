@@ -28,6 +28,7 @@ class NewPermission(HoverBehavior, ButtonBehavior, CBoxLayout):
 
 class PermissionsModal(CModal):
     available_perms = ListProperty([])
+    is_fetching = BooleanProperty(False)
 
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
@@ -44,17 +45,24 @@ class PermissionsModal(CModal):
         self.fetch(force_refresh=False)
 
     def fetch(self, force_refresh: bool = False) -> None:
+        if self.is_fetching:
+            return
+        self.is_fetching = True
         threading.Thread(
             target=self._fetch_in_background, args=(force_refresh,), daemon=True
         ).start()
 
     def _fetch_in_background(self, force_refresh: bool) -> None:
-        perms = self.api.get_permissions(force_refresh=force_refresh)
-        self._update_ui_data(perms)
+        perms = list(COMMON_ANDROID_PERMISSIONS)
+        try:
+            perms = self.api.get_permissions(force_refresh=force_refresh)
+        finally:
+            self._update_ui_data(perms)
 
     @mainthread
     def _update_ui_data(self, raw_permissions: list[str]) -> None:
         self._all_raw_perms = raw_permissions or list(COMMON_ANDROID_PERMISSIONS)
+        self.is_fetching = False
         self.filter_perms(self._current_query())
 
     def filter_perms(self, text: str) -> None:

@@ -4,19 +4,20 @@
         size_hint: 1, 1
         bg_color: app.background
 
-        # Clean minimal Carbon UIShellHeader
-        UIShellHeader:
+        # Draggable borderless window header (adapted from NfsBrowser / CarbonInstaller)
+        StudioHeader:
             id: shell_header
+            controls_group: btn_group
             size_hint: 1, None
-            height: dp(56)
-            padding: [dp(16), 0, dp(8), 0]
+            height: dp(48)
             bg_color: app.background
 
             CBoxLayout:
                 orientation: "horizontal"
                 adaptive: [True, True]
                 spacing: dp(12)
-                pos_hint: {"center_y": 0.5}
+                padding: [dp(16), 0, 0, 0]
+                pos_hint: {"x": 0.0, "center_y": 0.5}
 
                 CLabelNeutral:
                     markup: True
@@ -36,137 +37,180 @@
                     opacity: 1 if root.is_dirty else 0
                     pos_hint: {"center_y": 0.5}
 
-            CAnchorLayout:
-                anchor_x: "right"
+            CBoxLayout:
+                id: btn_group
+                orientation: "horizontal"
+                adaptive: [True, False]
+                size_hint_y: 1
+                spacing: dp(0)
+                pos_hint: {"top": 1.0, "right": 1.0}
 
-                CGridLayout:
-                    adaptive: [True, True]
-                    rows: 1
-                    spacing: dp(2)
-                    pos_hint: {"center_y": 0.5}
+                ShellIconButton:
+                    icon: "folder--open"
+                    role: "Large Productive"
+                    tooltip_text: "Open project folder"
+                    tooltip_pointer: "Upward"
+                    on_release: app.open_project_dialog()
 
-                    ShellIconButton:
-                        icon: "folder--open"
-                        role: "Large Productive"
-                        tooltip_text: "Open project folder"
-                        tooltip_pointer: "Upward"
-                        on_release: app.open_project_dialog()
+                ShellIconButton:
+                    icon: "add--large"
+                    role: "Large Productive"
+                    tooltip_text: "Create new project"
+                    tooltip_pointer: "Upward"
+                    on_release: app.open_new_project_modal()
 
-                    ShellIconButton:
-                        icon: "add--large"
-                        role: "Large Productive"
-                        tooltip_text: "Create new project"
-                        tooltip_pointer: "Upward"
-                        on_release: app.open_new_project_modal()
+                ShellIconButton:
+                    icon: "renew"
+                    role: "Large Productive"
+                    tooltip_text: "Reload pyproject.toml from disk"
+                    tooltip_pointer: "Upward"
+                    opacity: 1 if root.is_loaded else 0.35
+                    on_release:
+                        if root.is_loaded: app.reload_project()
 
-                    ShellIconButton:
-                        icon: "renew"
-                        role: "Large Productive"
-                        tooltip_text: "Reload pyproject.toml from disk"
-                        tooltip_pointer: "Upward"
-                        opacity: 1 if root.is_loaded else 0.35
-                        on_release:
-                            if root.is_loaded: app.reload_project()
+                ShellIconButton:
+                    icon: "save"
+                    role: "Large Productive"
+                    tooltip_text: "Save project (Ctrl+S)"
+                    tooltip_pointer: "Upward"
+                    opacity: 1 if root.is_loaded else 0.35
+                    text_color: app.interactive if root.is_dirty else app.icon_primary
+                    on_release:
+                        if root.is_loaded: app.save_project()
 
-                    ShellIconButton:
-                        icon: "save"
-                        role: "Large Productive"
-                        tooltip_text: "Save project (Ctrl+S)"
-                        tooltip_pointer: "Upward"
-                        opacity: 1 if root.is_loaded else 0.35
-                        text_color: app.interactive if root.is_dirty else app.icon_primary
-                        on_release:
-                            if root.is_loaded: app.save_project()
+                ShellIconButton:
+                    icon: "terminal"
+                    role: "Large Productive"
+                    tooltip_text: "Toggle Build Console"
+                    tooltip_pointer: "Upward"
+                    on_release: app.toggle_console()
 
-                    ShellIconButton:
-                        icon: "terminal"
-                        role: "Large Productive"
-                        tooltip_text: "Toggle Build Console"
-                        tooltip_pointer: "Upward"
-                        on_release: app.toggle_console()
+                ShellIconButton:
+                    icon: "moon" if (app.theme in ["White", "Gray10"]) else "sun"
+                    role: "Large Productive"
+                    tooltip_text: "Switch to Dark theme" if (app.theme in ["White", "Gray10"]) else "Switch to Light theme"
+                    tooltip_pointer: "Upward"
+                    on_release: app.toggle_theme()
 
-                    ShellIconButton:
-                        icon: "moon" if (app.theme in ["White", "Gray10"]) else "sun"
-                        role: "Large Productive"
-                        tooltip_text: "Switch to Dark theme" if (app.theme in ["White", "Gray10"]) else "Switch to Light theme"
-                        tooltip_pointer: "Upward"
-                        on_release: app.toggle_theme()
+                Widget:
+                    size_hint: None, None
+                    size: dp(9), dp(48)
+                    canvas:
+                        Color:
+                            rgba: app.border_subtle_01
+                        Rectangle:
+                            pos: self.x + dp(4), self.y + dp(14)
+                            size: dp(1), dp(20)
 
-        # Main workspace (sidebar + platform screen manager)
-        CBoxLayout:
-            orientation: "horizontal"
+                ShellIconButton:
+                    icon: "subtract--large"
+                    role: "Large Productive"
+                    tooltip_text: "Minimize"
+                    tooltip_pointer: "Upward"
+                    text_color: app.icon_secondary
+                    on_release: app.minimize_window()
+
+                ShellIconButton:
+                    id: btn_max
+                    icon: "maximize"
+                    role: "Large Productive"
+                    tooltip_text: "Maximize"
+                    tooltip_pointer: "Upward"
+                    text_color: app.icon_secondary
+                    on_release: app.toggle_maximize()
+
+                DangerIconButton:
+                    variant: "Ghost"
+                    role: "Large Productive"
+                    icon: "close--large"
+                    tooltip_text: "Close"
+                    tooltip_pointer: "Upward"
+                    on_release: app.close_window()
+
+        CDivider:
+            size_hint: 1, None
+            height: dp(1)
+
+        # Main workspace (sidebar + platform screen manager) wrapped for blocking overlay
+        RelativeLayout:
+            id: workspace_host
             size_hint: 1, 1
 
             CBoxLayout:
-                orientation: "vertical"
-                size_hint: None, 1
-                width: dp(184)
-                padding: [dp(12), dp(24)]
-                spacing: dp(8)
-                bg_color: app.layer_01
-
-                NavItem:
-                    label: "Overview"
-                    icon: "home"
-                    target: "overview"
-                    selected: root.active_nav == "overview"
-
-                NavItem:
-                    label: "Android"
-                    icon: "application--mobile"
-                    target: "android"
-                    selected: root.active_nav == "android"
-
-                NavItem:
-                    label: "Apple"
-                    icon: "apple"
-                    target: "apple"
-                    selected: root.active_nav == "apple"
-
-                NavItem:
-                    label: "Windows"
-                    icon: "laptop"
-                    target: "windows"
-                    selected: root.active_nav == "windows"
-
-                CDivider:
-                    size_hint: 1, None
-                    height: dp(1)
-
-                NavItem:
-                    label: "Environment"
-                    icon: "security"
-                    target: "env"
-                    selected: root.active_nav == "env"
-
-                Widget:
-                    size_hint_y: 1
-
-                CLabelNeutral:
-                    text: "Ctrl+S to save"
-                    style: "helper_text_01"
-                    color: app.text_helper
-                    padding: [dp(12), 0]
-
-            UI:
-                id: manager_screens
+                orientation: "horizontal"
                 size_hint: 1, 1
+                pos_hint: {"x": 0, "y": 0}
 
-                Overview:
-                    name: "overview"
+                CBoxLayout:
+                    orientation: "vertical"
+                    size_hint: None, 1
+                    width: dp(184)
+                    padding: [dp(12), dp(24)]
+                    spacing: dp(8)
+                    bg_color: app.layer_01
 
-                CScreen:
-                    name: "android"
-                    Android:
+                    NavItem:
+                        label: "Overview"
+                        icon: "home"
+                        target: "overview"
+                        selected: root.active_nav == "overview"
 
-                Apple:
-                    name: "apple"
+                    NavItem:
+                        label: "Android"
+                        icon: "application--mobile"
+                        target: "android"
+                        selected: root.active_nav == "android"
 
-                Windows:
-                    name: "windows"
+                    NavItem:
+                        label: "Apple"
+                        icon: "apple"
+                        target: "apple"
+                        selected: root.active_nav == "apple"
 
-                EnvView:
-                    name: "env"
+                    NavItem:
+                        label: "Windows"
+                        icon: "laptop"
+                        target: "windows"
+                        selected: root.active_nav == "windows"
+
+                    CDivider:
+                        size_hint: 1, None
+                        height: dp(1)
+
+                    NavItem:
+                        label: "Environment"
+                        icon: "security"
+                        target: "env"
+                        selected: root.active_nav == "env"
+
+                    Widget:
+                        size_hint_y: 1
+
+                    CLabelNeutral:
+                        text: "Ctrl+S to save"
+                        style: "helper_text_01"
+                        color: app.text_helper
+                        padding: [dp(12), 0]
+
+                UI:
+                    id: manager_screens
+                    size_hint: 1, 1
+
+                    Overview:
+                        name: "overview"
+
+                    CScreen:
+                        name: "android"
+                        Android:
+
+                    Apple:
+                        name: "apple"
+
+                    Windows:
+                        name: "windows"
+
+                    EnvView:
+                        name: "env"
 
         # Collapsible build console drawer
         ConsolePanel:
@@ -175,8 +219,8 @@
 <NavItem>:
     orientation: "horizontal"
     size_hint: 1, None
-    height: dp(44)
-    padding: [dp(12), 0]
+    height: dp(40)
+    padding: [dp(12), dp(16)]
     spacing: dp(12)
     radius: dp(6)
     bg_color: app.background_selected if self.selected else app.transparent
@@ -186,7 +230,7 @@
         Line:
             width: dp(1.5)
             cap: "square"
-            points: [self.x + dp(1), self.y + dp(8), self.x + dp(1), self.top - dp(8)]
+            points: [self.x + dp(1), self.y + dp(2), self.x + dp(1), self.top - dp(2)]
     on_release: root.activate()
 
     CIcon:

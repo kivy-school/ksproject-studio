@@ -10,6 +10,7 @@ from unittest import mock
 
 import toml
 
+from ksproject_studio.libs.config_handler import ConfigHandler
 from ksproject_studio.libs.env_store import load_env, save_env
 from ksproject_studio.libs.fetch_permissions import (
     COMMON_ANDROID_PERMISSIONS,
@@ -248,6 +249,22 @@ class TestCommandBuildersAndRunner(unittest.TestCase):
         self.assertIn("hello studio", lines)
         self.assertNotIn("secret123", lines[0])
         self.assertIn("***", lines[0])
+
+
+class TestConfigHandler(unittest.TestCase):
+    def test_roundtrip_and_corrupt_recovery(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_path = Path(tmp) / "studio" / "config.json"
+            handler = ConfigHandler(cfg_path)
+            self.assertEqual(handler.get("window_width", 1200), 1200)
+            handler.update({"window_width": 1440, "window_height": 900, "window_maximized": True})
+            self.assertEqual(handler.get("window_width"), 1440)
+            self.assertTrue(handler.get("window_maximized"))
+            handler.update({"theme": "White"})
+            self.assertEqual(handler.get("window_height"), 900)
+            self.assertEqual(handler.get("theme"), "White")
+            cfg_path.write_text("{corrupt", encoding="utf-8")
+            self.assertEqual(handler.get("window_width", 1200), 1200)
 
 
 class TestPermissionsFallback(unittest.TestCase):
