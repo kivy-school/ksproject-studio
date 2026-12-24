@@ -12,6 +12,7 @@ import toml
 
 from ksproject_studio.libs.config_handler import ConfigHandler
 from ksproject_studio.libs.env_store import load_env, save_env
+from ksproject_studio.libs.folder_picker import _build_zenity_filters, _pick_file_linux
 from ksproject_studio.libs.native_frame import (
     _NET_WM_MOVERESIZE_MOVE,
     _NET_WM_MOVERESIZE_SIZE_BOTTOMRIGHT,
@@ -321,6 +322,22 @@ class TestNativeFrameCrossPlatform(unittest.TestCase):
 
             frame._x11.get_wm_state_atoms.return_value = {30}
             self.assertTrue(frame.is_minimized())
+
+
+class TestLinuxFilePicker(unittest.TestCase):
+    def test_zenity_filters_and_dispatch(self) -> None:
+        args = _build_zenity_filters({"Images": ["*.png", "*.jpg"]})
+        self.assertEqual(
+            args,
+            ["--file-filter", "Images | *.png *.jpg", "--file-filter", "All files | *"],
+        )
+        with (
+            mock.patch("ksproject_studio.libs.folder_picker.shutil.which", side_effect=lambda name: "/usr/bin/zenity" if name == "zenity" else None),
+            mock.patch("ksproject_studio.libs.folder_picker._run_dialog_cmd", return_value="/tmp/icon.png") as run_cmd,
+        ):
+            picked = _pick_file_linux("Pick icon", "/tmp", {"Images": ["*.png"]})
+            self.assertEqual(picked, "/tmp/icon.png")
+            self.assertIn("zenity", run_cmd.call_args[0][0])
 
 
 class TestPermissionsFallback(unittest.TestCase):
