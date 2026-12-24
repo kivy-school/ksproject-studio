@@ -1,0 +1,93 @@
+<Services>:
+    CBoxLayout:
+        orientation: "vertical"
+        size_hint: 1, 1
+        padding: [0, dp(16), dp(12), dp(16)]
+        spacing: dp(16)
+
+        CButtonPrimary:
+            text: "Add service"
+            icon: "add--large"
+            role: "Large Productive"
+            on_release: root.launch_modal()
+
+        ScrollView:
+            do_scroll_x: False
+
+            CGridLayout:
+                id: ServiceLayout
+                cols: 2
+                adaptive: [False, True]
+                spacing: dp(16)
+                padding: [dp(2), dp(4), dp(2), dp(64)]
+
+<Service>:
+    orientation: "horizontal"
+    adaptive: [False, True]
+    padding: dp(20)
+    spacing: dp(16)
+    radius: dp(8)
+    bg_color: app.layer_01
+    hover_color: app.layer_hover_01
+
+    CBoxLayout:
+        orientation: "vertical"
+        adaptive: [False, True]
+        size_hint_x: 1
+        spacing: dp(8)
+
+        CBoxLayout:
+            orientation: "horizontal"
+            adaptive: [False, True]
+            spacing: dp(10)
+
+            CLabelNeutral:
+                text: root.name
+                style: "heading_02"
+                color: app.text_primary
+                pos_hint: {"center_y": 0.5}
+
+            StatusPill:
+                text: root.start_type
+                tone: "success" if root.foreground else "info"
+                pos_hint: {"center_y": 0.5}
+
+        CLabel:
+            text: f"Entrypoint: {root.entrypoint}"
+            style: "code_01"
+            color: app.text_secondary
+
+        CLabel:
+            text: f"Foreground type: {root.foreground_service_type}" if root.foreground else "Background service"
+            style: "body_compact_01"
+            color: app.text_secondary
+
+    CBoxLayout:
+        orientation: "vertical"
+        adaptive: [True, True]
+        spacing: dp(8)
+        pos_hint: {"top": 1.0}
+
+        ActiveButton:
+            icon: "edit"
+            role: "Large Productive"
+            tooltip_text: f"Edit {root.name}"
+            bg_color: app.layer_02
+            hover_color: app.layer_hover_02
+            active_color: app.layer_active_02
+            text_color: app.icon_primary
+            text_color_hover: app.icon_primary
+            text_color_focus: app.icon_primary
+            on_release: root.edit_self()
+
+        ActiveButton:
+            icon: "trash-can"
+            role: "Large Productive"
+            tooltip_text: f"Delete {root.name}"
+            bg_color: app.layer_02
+            hover_color: app.support_error
+            active_color: app.support_error
+            text_color: app.icon_primary
+            text_color_hover: app.text_inverse
+            text_color_focus: app.text_inverse
+            on_release: root.delete_self()

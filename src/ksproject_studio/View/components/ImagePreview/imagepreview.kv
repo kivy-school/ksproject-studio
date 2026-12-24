@@ -1,0 +1,49 @@
+#: import Window kivy.core.window.Window
+#: import dp kivy.metrics.dp
+
+<ImagePreview>:
+    anchor_x: "right"
+    anchor_y: "top"
+    opacity: 1 if self.source else 0
+
+    Image:
+        id: img
+        source: root.source or ""
+        size_hint: 1, 1
+        fit_mode: "contain"
+
+    ActiveButton:
+        icon: "maximize"
+        role: "Large Productive"
+        tooltip_text: "Preview full size"
+        bg_color: app.layer_02
+        hover_color: app.layer_hover_02
+        active_color: app.layer_active_02
+        text_color: app.icon_primary
+        text_color_hover: app.icon_primary
+        text_color_focus: app.icon_primary
+        on_release: root.preview()
+
+<WindowPreview>:
+    background_color: app.background
+    size_hint: None, None
+    width: min(dp(860), Window.width - dp(64))
+    height: min(dp(640), Window.height - dp(64))
+    padding: dp(16)
+
+    Image:
+        source: root.source or ""
+        size_hint: 1, 1
+        fit_mode: "contain"
+
+    ActiveButton:
+        icon: "minimize"
+        role: "Large Productive"
+        tooltip_text: "Close preview"
+        bg_color: app.layer_02
+        hover_color: app.layer_hover_02
+        active_color: app.layer_active_02
+        text_color: app.icon_primary
+        text_color_hover: app.icon_primary
+        text_color_focus: app.icon_primary
+        on_release: root.dismiss()

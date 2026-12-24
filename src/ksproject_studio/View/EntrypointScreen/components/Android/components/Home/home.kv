@@ -1,0 +1,155 @@
+<Home>:
+    ScrollView:
+        do_scroll_x: False
+
+        CBoxLayout:
+            orientation: "vertical"
+            adaptive: [False, True]
+            padding: [0, dp(16), dp(12), dp(64)]
+            spacing: dp(16)
+
+            ToggleCard:
+                label: "Enable [tool.kivy-school.android]"
+                helper: "Write Android configuration when saving pyproject.toml."
+                active: root.android_enabled
+                callback: lambda v: root.set_bool("enabled", v)
+
+            SectionHeading:
+                title: "Identity & SDK Targets"
+
+            CGridLayout:
+                cols: 2
+                adaptive: [False, True]
+                spacing: dp(16)
+
+                FieldCard:
+                    label: "Package name"
+                    hint: "org.example.yourapp"
+                    text: root.package_name
+                    callback: lambda v: root.set_str("package_name", v)
+
+                FieldCard:
+                    label: "Version name"
+                    hint: "1.0"
+                    text: root.version_name
+                    callback: lambda v: root.set_str("version_name", v)
+
+                FieldCard:
+                    label: "Version code"
+                    hint: "1"
+                    helper: "Increment for every Play Store upload."
+                    text: root.version_code
+                    callback: lambda v: root.set_int("version_code", v)
+
+                FieldCard:
+                    label: "Target API (api)"
+                    hint: "36"
+                    text: root.api
+                    callback: lambda v: root.set_int("api", v)
+
+                FieldCard:
+                    label: "Minimum API (min_api)"
+                    hint: "24"
+                    text: root.min_api
+                    callback: lambda v: root.set_int("min_api", v)
+
+                FieldCard:
+                    label: "SDK version"
+                    hint: "36"
+                    text: root.sdk
+                    callback: lambda v: root.set_str("sdk", v)
+
+                FieldCard:
+                    label: "NDK version"
+                    hint: "28c"
+                    text: root.ndk
+                    callback: lambda v: root.set_str("ndk", v)
+
+                FieldCard:
+                    label: "NDK API version"
+                    hint: "24"
+                    text: root.ndk_api
+                    callback: lambda v: root.set_int("ndk_api", v)
+
+            SectionHeading:
+                title: "Architectures & Packaging"
+
+            CGridLayout:
+                cols: 2
+                adaptive: [False, True]
+                spacing: dp(16)
+
+                CheckboxCard:
+                    label: "arm64-v8a"
+                    helper: "Modern physical Android devices."
+                    active: root.arm64
+                    callback: lambda v: root.set_arch("arm64-v8a", v)
+
+                CheckboxCard:
+                    label: "x86_64"
+                    helper: "Emulators (increases APK size)."
+                    active: root.x86_64
+                    callback: lambda v: root.set_arch("x86_64", v)
+
+                CheckboxCard:
+                    label: "Universal APK"
+                    helper: "Single APK for all selected archs."
+                    active: root.universal_apk
+                    callback: lambda v: root.set_bool("universal_apk", v)
+
+                CheckboxCard:
+                    label: "Byte-compile Python"
+                    helper: "Compile .pyc (-O2) with build path stripped."
+                    active: root.byte_compile_python
+                    callback: lambda v: root.set_bool("byte_compile_python", v)
+
+            SectionHeading:
+                title: "Toolchain Paths & Hooks"
+
+            ToggleCard:
+                label: "Use global tools (~/.kivyschool)"
+                helper: "Disable to store Android SDK/NDK locally inside ./.kivyschool."
+                active: root.global_tools
+                callback: lambda v: root.set_bool("global_tools", v)
+
+            CGridLayout:
+                cols: 2
+                adaptive: [False, True]
+                spacing: dp(16)
+
+                FieldCard:
+                    label: "Global tools path override"
+                    hint: "~/.kivyschool"
+                    text: root.global_tools_path
+                    disabled_card: not root.global_tools
+                    callback: lambda v: root.set_str("global_tools_path", v)
+
+                FieldCard:
+                    label: "Custom SDK path"
+                    hint: "Optional override"
+                    text: root.sdk_path
+                    callback: lambda v: root.set_str("sdk_path", v)
+
+                FieldCard:
+                    label: "Custom NDK path"
+                    hint: "Optional override"
+                    text: root.ndk_path
+                    callback: lambda v: root.set_str("ndk_path", v)
+
+                FieldCard:
+                    label: "Custom Java / JDK path"
+                    hint: "Optional override"
+                    text: root.java_path
+                    callback: lambda v: root.set_str("java_path", v)
+
+                FieldCard:
+                    label: "Pre-build script"
+                    hint: "scripts/android_prebuild.py"
+                    text: root.pre_build
+                    callback: lambda v: root.set_str("pre_build", v)
+
+                FieldCard:
+                    label: "Post-build script"
+                    hint: "scripts/android_postbuild.py"
+                    text: root.post_build
+                    callback: lambda v: root.set_str("post_build", v)

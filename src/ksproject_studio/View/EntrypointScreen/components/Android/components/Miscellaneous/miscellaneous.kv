@@ -1,0 +1,266 @@
+#: import safe_hex_rgba View.EntrypointScreen.components.Android.components.Miscellaneous.miscellaneous.safe_hex_rgba
+
+<Miscellaneous>:
+    CBoxLayout:
+        orientation: "horizontal"
+        size_hint: 1, 1
+        padding: [0, dp(16), 0, dp(16)]
+        spacing: dp(20)
+
+        ScrollView:
+            do_scroll_x: False
+            size_hint_x: 0.46
+
+            CBoxLayout:
+                orientation: "vertical"
+                adaptive: [False, True]
+                spacing: dp(16)
+                padding: [0, 0, dp(12), dp(64)]
+
+                RoundedBoxLayout:
+                    orientation: "horizontal"
+                    bg_color: app.layer_01
+                    adaptive: [False, True]
+                    spacing: dp(16)
+                    padding: dp(24)
+                    radius: dp(8)
+
+                    CBoxLayout:
+                        orientation: "vertical"
+                        adaptive: [False, True]
+                        size_hint_x: 1
+                        spacing: dp(12)
+
+                        CLabel:
+                            text: "Android app icon"
+                            style: "heading_02"
+                            color: app.text_primary
+
+                        FileUploader:
+                            id: icon_uploader
+                            data_source: root.icon_path
+                            on_data_source: root.set_icon(self.data_source)
+
+                    ImagePreview:
+                        source: root.icon_preview_path or None
+                        size_hint: None, None
+                        size: [dp(120), dp(120)] if root.icon_preview_path else [0, 0]
+                        pos_hint: {"top": 1.0}
+
+                RoundedBoxLayout:
+                    orientation: "horizontal"
+                    bg_color: app.layer_01
+                    adaptive: [False, True]
+                    spacing: dp(16)
+                    padding: dp(24)
+                    radius: dp(8)
+
+                    CBoxLayout:
+                        orientation: "vertical"
+                        adaptive: [False, True]
+                        size_hint_x: 1
+                        spacing: dp(12)
+
+                        CLabel:
+                            text: "Android presplash"
+                            style: "heading_02"
+                            color: app.text_primary
+
+                        FileUploader:
+                            id: presplash_uploader
+                            data_source: root.presplash_path
+                            on_data_source: root.set_presplash(self.data_source)
+
+                        CBoxLayout:
+                            orientation: "horizontal"
+                            adaptive: [False, True]
+                            spacing: dp(16)
+                            padding: [0, dp(28), 0, dp(8)]
+
+                            CTextInputLayout:
+                                size_hint_x: 1
+                                layer_code: 1
+
+                                CTextInput:
+                                    id: presplash_color_input
+                                    text: root.presplash_color
+                                    hint_text: "#FFFFFF"
+                                    on_text_validate: root.set_presplash_color(self.text)
+                                    on_focus:
+                                        if not self.focus: root.set_presplash_color(self.text)
+
+                                CTextInputLabel:
+                                    text: "Presplash color"
+
+                                TrailingIconButton:
+                                    icon: "checkmark"
+                                    tooltip_text: "Apply presplash color"
+                                    on_release: root.set_presplash_color(presplash_color_input.text)
+
+                            RoundedBoxLayout:
+                                size_hint: None, None
+                                size: dp(40), dp(40)
+                                radius: dp(20)
+                                bg_color: safe_hex_rgba(root.presplash_color)
+                                pos_hint: {"center_y": 0.5}
+                                canvas.after:
+                                    Color:
+                                        rgba: app.border_strong_01
+                                    Line:
+                                        width: dp(1)
+                                        ellipse: [self.x, self.y, self.width, self.height]
+
+                    ImagePreview:
+                        source: root.presplash_preview_path or None
+                        size_hint: None, None
+                        size: [dp(136), dp(136)] if root.presplash_preview_path else [0, 0]
+                        pos_hint: {"top": 1.0}
+
+                FieldCard:
+                    label: "Presplash Lottie JSON (optional)"
+                    hint: "assets/splash.json"
+                    text: root.presplash_lottie
+                    callback: lambda v: root.set_lottie(v)
+
+        CDivider:
+            orientation: "vertical"
+            size_hint_x: None
+            width: dp(1)
+
+        CAnchorLayout:
+            size_hint_x: 0.54
+            anchor_x: "center"
+            anchor_y: "center"
+
+            CBoxLayout:
+                orientation: "horizontal"
+                adaptive: [True, True]
+                spacing: dp(20)
+
+                AndroidPane:
+                    icon_src: root.icon_preview_path
+
+                RoundedBoxLayout:
+                    canvas.after:
+                        Color:
+                            rgba: app.border_subtle_01
+                        Line:
+                            width: dp(1)
+                            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                        Color:
+                            rgba: app.gray_50
+                        SvgInstruction:
+                            svg_path: "assets/appbar.svg"
+                            size: [dp(68), dp(14)]
+                            pos: [self.right - dp(80), self.top - dp(26)]
+                    size_hint: None, None
+                    height: dp(458)
+                    width: dp(236)
+                    radius: dp(16)
+                    bg_color: safe_hex_rgba(root.presplash_color)
+
+                    CAnchorLayout:
+                        size_hint: 1, 1
+
+                        AsyncImage:
+                            source: root.presplash_preview_path if root.presplash_preview_path else ""
+                            opacity: 1 if root.presplash_preview_path else 0
+                            size_hint: 0.72, 0.72
+                            fit_mode: "contain"
+
+                        CLabelNeutral:
+                            text: "Presplash preview" if not root.presplash_preview_path else ""
+                            style: "label_01"
+                            color: app.gray_60
+
+<AndroidPane>:
+    canvas.after:
+        Color:
+            rgba: app.gray_10
+        SvgInstruction:
+            svg_path: "assets/appbar.svg"
+            size: [dp(68), dp(14)]
+            pos: [self.right - dp(80), self.top - dp(26)]
+    icon_src: ""
+    size_hint: None, None
+    height: dp(458)
+    width: dp(236)
+    radius: dp(16)
+    bg_source: "assets/ioswall.jpg"
+    bg_color: app.transparent
+
+    CRelativeLayout:
+        size_hint: 1, 1
+
+        CLabel:
+            text: root.time
+            pos: dp(16), root.height - dp(54) - self.height
+            style: "heading_06"
+            typeface: "IBM Plex Mono"
+            color: app.gray_10
+
+        RoundedBoxLayout:
+            size_hint: None, None
+            size: dp(44), dp(44)
+            radius: dp(12)
+            bg_color: app.gray_10
+            pos: dp(16), dp(94)
+
+            AsyncImage:
+                source: root.icon_src if root.icon_src else "assets/android64.png"
+                fit_mode: "contain"
+
+        CGridLayout:
+            cols: 4
+            rows: 1
+            adaptive: [False, True]
+            pos: dp(14), dp(20)
+            spacing: dp(10)
+
+            CIconCircular:
+                bg_color: app.gray_10
+                radius: dp(12)
+                size: dp(42), dp(42)
+                canvas.after:
+                    Color:
+                        rgba: app.gray_10
+                    SvgInstruction:
+                        svg_path: "assets/contacts.svg"
+                        size: dp(24), dp(24)
+                        pos: self.x + dp(9), self.y + dp(9)
+
+            CIconCircular:
+                bg_color: app.gray_10
+                radius: dp(12)
+                size: dp(42), dp(42)
+                canvas.after:
+                    Color:
+                        rgba: app.gray_10
+                    SvgInstruction:
+                        svg_path: "assets/messages.svg"
+                        size: dp(24), dp(24)
+                        pos: self.x + dp(9), self.y + dp(9)
+
+            CIconCircular:
+                bg_color: app.gray_10
+                radius: dp(12)
+                size: dp(42), dp(42)
+                canvas.after:
+                    Color:
+                        rgba: app.gray_10
+                    SvgInstruction:
+                        svg_path: "assets/camera.svg"
+                        size: dp(24), dp(24)
+                        pos: self.x + dp(9), self.y + dp(9)
+
+            CIconCircular:
+                bg_color: app.gray_10
+                radius: dp(12)
+                size: dp(42), dp(42)
+                canvas.after:
+                    Color:
+                        rgba: app.gray_10
+                    SvgInstruction:
+                        svg_path: "assets/photos.svg"
+                        size: dp(24), dp(24)
+                        pos: self.x + dp(9), self.y + dp(9)

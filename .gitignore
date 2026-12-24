@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Python / uv
+uv.lock
+.build-target
+
+# kivyschool
+project_dist/
+.kivyschool
+

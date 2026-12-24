@@ -1,0 +1,403 @@
+<Apple>:
+    CBoxLayout:
+        orientation: "vertical"
+        size_hint: 1, 1
+        bg_color: app.background
+        padding: [dp(28), dp(20), dp(28), 0]
+        spacing: dp(14)
+
+        CBoxLayout:
+            orientation: "horizontal"
+            size_hint: 1, None
+            height: dp(56)
+            spacing: dp(16)
+
+            CBoxLayout:
+                orientation: "horizontal"
+                adaptive: [True, True]
+                spacing: dp(16)
+                pos_hint: {"center_y": 0.5}
+
+                CLabelNeutral:
+                    text: "Apple (iOS & macOS)"
+                    style: "heading_05"
+                    typeface: "IBM Plex Mono"
+                    color: app.text_primary
+                    pos_hint: {"center_y": 0.5}
+
+                StatusPill:
+                    text: "Configured" if (root.ios_enabled or root.macos_enabled) else "Not configured"
+                    tone: "success" if (root.ios_enabled or root.macos_enabled) else "neutral"
+                    pos_hint: {"center_y": 0.5}
+
+            Widget:
+                size_hint_x: 1
+
+            ActiveButton:
+                icon: "launch"
+                role: "Large Productive"
+                tooltip_text: "Open project in Xcode"
+                bg_color: app.layer_01
+                hover_color: app.layer_hover_01
+                active_color: app.layer_active_01
+                text_color: app.icon_primary
+                text_color_hover: app.icon_primary
+                text_color_focus: app.icon_primary
+                opacity: 1 if root.project_loaded else 0.35
+                pos_hint: {"center_y": 0.5}
+                on_release:
+                    if root.project_loaded: root.open_xcode()
+
+            ActiveButton:
+                icon: "build--run"
+                role: "Large Productive"
+                tooltip_text: "Build iOS Simulator app"
+                bg_color: app.support_success
+                text_color: app.text_inverse
+                text_color_focus: app.text_inverse
+                text_color_hover: app.text_inverse
+                active_color: app.support_success_inverse
+                hover_color: app.support_success_inverse
+                opacity: 1 if root.project_loaded else 0.35
+                pos_hint: {"center_y": 0.5}
+                on_release:
+                    if root.project_loaded: root.build_target("sim")
+
+        CDivider:
+            size_hint: 1, None
+            height: dp(1)
+
+        CTabHeader:
+            id: apple_tab_header
+            tab_manager: apple_tab_manager
+            adaptive: [True, True]
+            padding: 0
+
+            CTabHeaderItem:
+                selected: True
+                primary_text: "iOS"
+                icon: "application--mobile"
+                name_tab: "ios_cfg"
+                adaptive: [True, True]
+
+            CTabHeaderItem:
+                primary_text: "macOS"
+                icon: "screen"
+                name_tab: "macos_cfg"
+                adaptive: [True, True]
+
+            CTabHeaderItem:
+                primary_text: "Actions & Release"
+                icon: "build--run"
+                name_tab: "apple_actions"
+                adaptive: [True, True]
+
+        CTabManager:
+            id: apple_tab_manager
+            size_hint: 1, 1
+
+            CTab:
+                name: "ios_cfg"
+                ScrollView:
+                    do_scroll_x: False
+                    CBoxLayout:
+                        orientation: "vertical"
+                        adaptive: [False, True]
+                        padding: [0, dp(16), dp(12), dp(64)]
+                        spacing: dp(16)
+
+                        ToggleCard:
+                            label: "Enable [tool.kivy-school.ios]"
+                            helper: "Write iOS configuration when saving pyproject.toml."
+                            active: root.ios_enabled
+                            callback: lambda v: root.set_ios("enabled", v)
+
+                        CGridLayout:
+                            cols: 2
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            FieldCard:
+                                label: "Bundle ID"
+                                hint: "org.example.myapp"
+                                text: root.ios_bundle_id
+                                callback: lambda v: root.set_ios("bundle_id", v)
+
+                            FieldCard:
+                                label: "Minimum deployment"
+                                hint: "15.6"
+                                text: root.ios_min_deploy
+                                callback: lambda v: root.set_ios("minimum_deployment", v)
+
+                            FieldCard:
+                                label: "Developer Team ID"
+                                hint: "ABC123XYZ"
+                                helper: "Leave empty for manual signing in Xcode."
+                                text: root.ios_dev_team
+                                callback: lambda v: root.set_ios("developer_team", v)
+
+                            FieldCard:
+                                label: "Pre-build script"
+                                hint: "scripts/ios_prebuild.py"
+                                text: root.ios_pre_build
+                                callback: lambda v: root.set_ios("pre_build", v)
+
+                            FieldCard:
+                                label: "Post-build script"
+                                hint: "scripts/ios_postbuild.py"
+                                text: root.ios_post_build
+                                callback: lambda v: root.set_ios("post_build", v)
+
+                        MultilineCard:
+                            label: "Permissions"
+                            helper: "One per line or comma-separated."
+                            text: root.ios_permissions_text
+                            callback: lambda v: root.set_ios_list("permissions", v)
+
+                        MultilineCard:
+                            label: "Frameworks"
+                            helper: "System frameworks (one per line)."
+                            text: root.ios_frameworks_text
+                            callback: lambda v: root.set_ios_list("frameworks", v)
+
+                        MultilineCard:
+                            label: "Site frameworks"
+                            helper: "Additional site xcframeworks (one per line)."
+                            text: root.ios_site_frameworks_text
+                            callback: lambda v: root.set_ios_list("site_frameworks", v)
+
+                        MultilineCard:
+                            label: "info_plist"
+                            helper: "Key = Value pairs (booleans, ints, or strings)."
+                            text: root.ios_info_plist_text
+                            callback: lambda v: root.set_ios_dict("info_plist", v)
+
+                        MultilineCard:
+                            label: "entitlements"
+                            helper: "Key = Value pairs."
+                            text: root.ios_entitlements_text
+                            callback: lambda v: root.set_ios_dict("entitlements", v)
+
+            CTab:
+                name: "macos_cfg"
+                ScrollView:
+                    do_scroll_x: False
+                    CBoxLayout:
+                        orientation: "vertical"
+                        adaptive: [False, True]
+                        padding: [0, dp(16), dp(12), dp(64)]
+                        spacing: dp(16)
+
+                        ToggleCard:
+                            label: "Enable [tool.kivy-school.macos]"
+                            helper: "Write macOS configuration when saving pyproject.toml."
+                            active: root.macos_enabled
+                            callback: lambda v: root.set_macos("enabled", v)
+
+                        CGridLayout:
+                            cols: 2
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            FieldCard:
+                                label: "Bundle ID"
+                                hint: "org.example.myapp"
+                                text: root.macos_bundle_id
+                                callback: lambda v: root.set_macos("bundle_id", v)
+
+                            FieldCard:
+                                label: "Minimum deployment"
+                                hint: "11.5"
+                                text: root.macos_min_deploy
+                                callback: lambda v: root.set_macos("minimum_deployment", v)
+
+                            FieldCard:
+                                label: "Developer Team ID"
+                                hint: "ABC123XYZ"
+                                text: root.macos_dev_team
+                                callback: lambda v: root.set_macos("developer_team", v)
+
+                            FieldCard:
+                                label: "Pre-build script"
+                                hint: "scripts/macos_prebuild.py"
+                                text: root.macos_pre_build
+                                callback: lambda v: root.set_macos("pre_build", v)
+
+                            FieldCard:
+                                label: "Post-build script"
+                                hint: "scripts/macos_postbuild.py"
+                                text: root.macos_post_build
+                                callback: lambda v: root.set_macos("post_build", v)
+
+                        CGridLayout:
+                            cols: 2
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            CheckboxCard:
+                                label: "arm64 (Apple Silicon)"
+                                active: root.macos_arm64
+                                callback: lambda v: root.set_macos_arch("arm64", v)
+
+                            CheckboxCard:
+                                label: "x86_64 (Intel)"
+                                active: root.macos_x86_64
+                                callback: lambda v: root.set_macos_arch("x86_64", v)
+
+                        MultilineCard:
+                            label: "info_plist"
+                            helper: "Key = Value pairs."
+                            text: root.macos_info_plist_text
+                            callback: lambda v: root.set_macos_dict("info_plist", v)
+
+                        MultilineCard:
+                            label: "entitlements"
+                            helper: "Key = Value pairs."
+                            text: root.macos_entitlements_text
+                            callback: lambda v: root.set_macos_dict("entitlements", v)
+
+            CTab:
+                name: "apple_actions"
+                ScrollView:
+                    do_scroll_x: False
+                    CBoxLayout:
+                        orientation: "vertical"
+                        adaptive: [False, True]
+                        padding: [0, dp(16), dp(12), dp(64)]
+                        spacing: dp(16)
+
+                        SectionHeading:
+                            title: "Builds (macOS host required)"
+                            subtitle: "Select debug or release variant for ksproject apple commands."
+
+                        RadioGroupCard:
+                            label: "Build variant"
+                            value: root.build_variant
+                            options: [("debug", "Debug"), ("release", "Release")]
+                            callback: lambda v: setattr(root, "build_variant", v)
+
+                        CGridLayout:
+                            cols: 2
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            ActionCard:
+                                title: "Build iOS Device"
+                                description: "ksproject apple ios build"
+                                button_icon: "build--run"
+                                callback: lambda: root.build_target("ios")
+
+                            ActionCard:
+                                title: "Build iOS Simulator"
+                                description: "ksproject apple sim build"
+                                button_icon: "build--run"
+                                callback: lambda: root.build_target("sim")
+
+                            ActionCard:
+                                title: "Build macOS App"
+                                description: "ksproject apple macos build"
+                                button_icon: "build--run"
+                                callback: lambda: root.build_target("macos")
+
+                            ActionCard:
+                                title: "Build All Apple"
+                                description: "ksproject apple all build"
+                                button_icon: "build--run"
+                                callback: lambda: root.build_target("all")
+
+                        SectionHeading:
+                            title: "Archive & App Store Connect"
+                            subtitle: "Uses ASC_KEY_ID, ASC_ISSUER_ID, and ASC_KEY_PATH from .env when uploading."
+
+                        CheckboxCard:
+                            label: "Upload to App Store Connect (--upload)"
+                            active: root.archive_upload
+                            callback: lambda v: setattr(root, "archive_upload", v)
+
+                        CGridLayout:
+                            cols: 2
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            FieldCard:
+                                id: arc_version
+                                label: "App version (--app-version)"
+                                hint: "Optional, e.g. 1.2.3"
+
+                            FieldCard:
+                                id: arc_build_no
+                                label: "Build number (--build-number)"
+                                hint: "Optional, e.g. 42"
+
+                            ActionCard:
+                                title: "Archive iOS"
+                                description: "ksproject apple ios archive release"
+                                button_icon: "archive"
+                                callback: lambda: root.archive_target("ios")
+
+                            ActionCard:
+                                title: "Archive macOS"
+                                description: "ksproject apple macos archive release"
+                                button_icon: "archive"
+                                callback: lambda: root.archive_target("macos")
+
+                            ActionCard:
+                                title: "iOS GitHub Workflow"
+                                description: "ksproject apple ios create-action"
+                                button_icon: "logo--github"
+                                callback: lambda: root.create_workflow("ios")
+
+                            ActionCard:
+                                title: "macOS GitHub Workflow"
+                                description: "ksproject apple macos create-action"
+                                button_icon: "logo--github"
+                                callback: lambda: root.create_workflow("macos")
+
+                        SectionHeading:
+                            title: "Devices, Simulators & Run"
+
+                        FieldCard:
+                            id: apple_target
+                            label: "Simulator / Device name or UDID"
+                            hint: "e.g. iPhone 16"
+
+                        CGridLayout:
+                            cols: 3
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            ActionCard:
+                                title: "List Simulators"
+                                description: "apple sim devices"
+                                button_icon: "devices"
+                                callback: lambda: root.list_devices("sim")
+
+                            ActionCard:
+                                title: "List iOS Devices"
+                                description: "apple ios devices"
+                                button_icon: "devices"
+                                callback: lambda: root.list_devices("ios")
+
+                            ActionCard:
+                                title: "Run macOS"
+                                description: "apple macos run"
+                                button_icon: "play--filled--alt"
+                                callback: lambda: root.run_on_target("macos")
+
+                            ActionCard:
+                                title: "Run on Simulator"
+                                description: "apple sim run"
+                                button_icon: "play--filled--alt"
+                                callback: lambda: root.run_on_target("sim")
+
+                            ActionCard:
+                                title: "Run on Device"
+                                description: "apple ios run"
+                                button_icon: "play--filled--alt"
+                                callback: lambda: root.run_on_target("ios")
+
+                            ActionCard:
+                                title: "Open in Xcode"
+                                description: "apple xcode open"
+                                button_icon: "launch"
+                                callback: lambda: root.open_xcode()

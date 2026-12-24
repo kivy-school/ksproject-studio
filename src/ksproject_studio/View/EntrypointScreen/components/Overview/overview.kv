@@ -1,0 +1,378 @@
+#: import get_font_name carbonkivy.utils.get_font_name
+#: import NoTransition kivy.uix.screenmanager.NoTransition
+
+<Overview>:
+    ScreenManager:
+        id: state_manager
+        transition: NoTransition()
+
+        Screen:
+            name: "empty"
+
+            CAnchorLayout:
+                size_hint: 1, 1
+                bg_color: app.background
+
+                RoundedBoxLayout:
+                    orientation: "vertical"
+                    adaptive: [False, True]
+                    size_hint_x: None
+                    width: dp(560)
+                    bg_color: app.layer_01
+                    padding: dp(36)
+                    spacing: dp(18)
+                    radius: dp(8)
+
+                    CIcon:
+                        icon: "rocket"
+                        font_size: sp(40)
+                        color: app.icon_primary
+
+                    CLabel:
+                        text: "Welcome to KSProject Studio"
+                        style: "heading_04"
+                        color: app.text_primary
+
+                    CLabel:
+                        text: "Open an existing ksproject directory containing pyproject.toml, or scaffold a brand-new cross-platform app for Android, iOS, macOS, and Windows."
+                        style: "body_01"
+                        color: app.text_secondary
+
+                    CBoxLayout:
+                        orientation: "horizontal"
+                        adaptive: [True, True]
+                        spacing: dp(12)
+                        padding: [0, dp(8), 0, 0]
+
+                        CButtonPrimary:
+                            text: "Open project"
+                            icon: "folder--open"
+                            role: "Large Productive"
+                            on_release: app.open_project_dialog()
+
+                        CButtonSecondary:
+                            text: "New project"
+                            icon: "add--large"
+                            role: "Large Productive"
+                            on_release: app.open_new_project_modal()
+
+        Screen:
+            name: "loaded"
+
+            ScrollView:
+                size_hint: 1, 1
+                do_scroll_x: False
+
+                CBoxLayout:
+                    orientation: "vertical"
+                    adaptive: [False, True]
+                    padding: [dp(28), dp(20), dp(28), dp(64)]
+                    spacing: dp(18)
+
+                    CBoxLayout:
+                        orientation: "horizontal"
+                        size_hint: 1, None
+                        height: dp(60)
+                        spacing: dp(16)
+
+                        CBoxLayout:
+                            orientation: "vertical"
+                            adaptive: [False, True]
+                            size_hint_x: 1
+                            spacing: dp(4)
+                            pos_hint: {"center_y": 0.5}
+
+                            CLabel:
+                                text: root.app_name or root.project_name or "Project Overview"
+                                style: "heading_05"
+                                typeface: "IBM Plex Mono"
+                                color: app.text_primary
+
+                            CLabel:
+                                text: root.project_path_label
+                                style: "code_01"
+                                typeface: "IBM Plex Mono"
+                                color: app.text_secondary
+
+                        ActiveButton:
+                            icon: "save"
+                            role: "Large Productive"
+                            tooltip_text: "Save project (Ctrl+S)"
+                            bg_color: app.support_success
+                            text_color: app.text_inverse
+                            text_color_focus: app.text_inverse
+                            text_color_hover: app.text_inverse
+                            active_color: app.support_success_inverse
+                            hover_color: app.support_success_inverse
+                            pos_hint: {"center_y": 0.5}
+                            on_release: app.save_project()
+
+                    CDivider:
+                        size_hint: 1, None
+                        height: dp(1)
+
+                    SectionHeading:
+                        title: "Platforms"
+                        subtitle: "Jump straight into any platform target or enable it in pyproject.toml."
+
+                    CGridLayout:
+                        cols: 4
+                        adaptive: [False, True]
+                        spacing: dp(16)
+
+                        RoundedBoxLayout:
+                            orientation: "vertical"
+                            bg_color: app.layer_01
+                            size_hint: 1, None
+                            height: dp(156)
+                            padding: dp(20)
+                            spacing: dp(12)
+                            radius: dp(8)
+
+                            CBoxLayout:
+                                orientation: "horizontal"
+                                adaptive: [False, True]
+                                CIcon:
+                                    icon: "application--mobile"
+                                    font_size: sp(24)
+                                    color: app.support_success if root.android_ready else app.icon_secondary
+                                Widget:
+                                    size_hint_x: 1
+                                StatusPill:
+                                    text: "On" if root.android_ready else "Off"
+                                    tone: "success" if root.android_ready else "neutral"
+
+                            CLabel:
+                                text: "Android"
+                                style: "heading_02"
+                                color: app.text_primary
+
+                            ActiveButton:
+                                icon: "arrow--right"
+                                role: "Large Productive"
+                                tooltip_text: "Open Android settings" if root.android_ready else "Enable & open Android settings"
+                                bg_color: app.layer_02
+                                hover_color: app.layer_hover_02
+                                active_color: app.layer_active_02
+                                text_color: app.icon_primary
+                                text_color_hover: app.icon_primary
+                                text_color_focus: app.icon_primary
+                                on_release: root.enable_and_open("android")
+
+                        RoundedBoxLayout:
+                            orientation: "vertical"
+                            bg_color: app.layer_01
+                            size_hint: 1, None
+                            height: dp(156)
+                            padding: dp(20)
+                            spacing: dp(12)
+                            radius: dp(8)
+
+                            CBoxLayout:
+                                orientation: "horizontal"
+                                adaptive: [False, True]
+                                CIcon:
+                                    icon: "apple"
+                                    font_size: sp(24)
+                                    color: app.support_success if root.ios_ready else app.icon_secondary
+                                Widget:
+                                    size_hint_x: 1
+                                StatusPill:
+                                    text: "On" if root.ios_ready else "Off"
+                                    tone: "success" if root.ios_ready else "neutral"
+
+                            CLabel:
+                                text: "iOS"
+                                style: "heading_02"
+                                color: app.text_primary
+
+                            ActiveButton:
+                                icon: "arrow--right"
+                                role: "Large Productive"
+                                tooltip_text: "Open iOS settings" if root.ios_ready else "Enable & open iOS settings"
+                                bg_color: app.layer_02
+                                hover_color: app.layer_hover_02
+                                active_color: app.layer_active_02
+                                text_color: app.icon_primary
+                                text_color_hover: app.icon_primary
+                                text_color_focus: app.icon_primary
+                                on_release: root.enable_and_open("ios")
+
+                        RoundedBoxLayout:
+                            orientation: "vertical"
+                            bg_color: app.layer_01
+                            size_hint: 1, None
+                            height: dp(156)
+                            padding: dp(20)
+                            spacing: dp(12)
+                            radius: dp(8)
+
+                            CBoxLayout:
+                                orientation: "horizontal"
+                                adaptive: [False, True]
+                                CIcon:
+                                    icon: "screen"
+                                    font_size: sp(24)
+                                    color: app.support_success if root.macos_ready else app.icon_secondary
+                                Widget:
+                                    size_hint_x: 1
+                                StatusPill:
+                                    text: "On" if root.macos_ready else "Off"
+                                    tone: "success" if root.macos_ready else "neutral"
+
+                            CLabel:
+                                text: "macOS"
+                                style: "heading_02"
+                                color: app.text_primary
+
+                            ActiveButton:
+                                icon: "arrow--right"
+                                role: "Large Productive"
+                                tooltip_text: "Open macOS settings" if root.macos_ready else "Enable & open macOS settings"
+                                bg_color: app.layer_02
+                                hover_color: app.layer_hover_02
+                                active_color: app.layer_active_02
+                                text_color: app.icon_primary
+                                text_color_hover: app.icon_primary
+                                text_color_focus: app.icon_primary
+                                on_release: root.enable_and_open("macos")
+
+                        RoundedBoxLayout:
+                            orientation: "vertical"
+                            bg_color: app.layer_01
+                            size_hint: 1, None
+                            height: dp(156)
+                            padding: dp(20)
+                            spacing: dp(12)
+                            radius: dp(8)
+
+                            CBoxLayout:
+                                orientation: "horizontal"
+                                adaptive: [False, True]
+                                CIcon:
+                                    icon: "laptop"
+                                    font_size: sp(24)
+                                    color: app.support_success if root.windows_ready else app.icon_secondary
+                                Widget:
+                                    size_hint_x: 1
+                                StatusPill:
+                                    text: "On" if root.windows_ready else "Off"
+                                    tone: "success" if root.windows_ready else "neutral"
+
+                            CLabel:
+                                text: "Windows"
+                                style: "heading_02"
+                                color: app.text_primary
+
+                            ActiveButton:
+                                icon: "arrow--right"
+                                role: "Large Productive"
+                                tooltip_text: "Open Windows settings" if root.windows_ready else "Enable & open Windows settings"
+                                bg_color: app.layer_02
+                                hover_color: app.layer_hover_02
+                                active_color: app.layer_active_02
+                                text_color: app.icon_primary
+                                text_color_hover: app.icon_primary
+                                text_color_focus: app.icon_primary
+                                on_release: root.enable_and_open("windows")
+
+                    SectionHeading:
+                        title: "Project Metadata"
+                        subtitle: "Core [project] and [tool.kivy-school] fields shared across platforms."
+
+                    CGridLayout:
+                        cols: 2
+                        adaptive: [False, True]
+                        spacing: dp(16)
+
+                        FieldCard:
+                            label: "Project name ([project].name)"
+                            text: root.project_name
+                            callback: lambda v: root.set_field("project_name", v)
+
+                        FieldCard:
+                            label: "App name ([tool.kivy-school].app_name)"
+                            text: root.app_name
+                            callback: lambda v: root.set_field("app_name", v)
+
+                        FieldCard:
+                            label: "Version"
+                            text: root.project_version
+                            callback: lambda v: root.set_field("project_version", v)
+
+                        FieldCard:
+                            label: "Requires Python"
+                            text: root.requires_python
+                            helper: "e.g. >=3.13"
+                            callback: lambda v: root.set_field("requires_python", v)
+
+                        FieldCard:
+                            label: "Description"
+                            text: root.project_description
+                            callback: lambda v: root.set_field("project_description", v)
+
+                        FieldCard:
+                            label: "Bootstrap"
+                            text: root.bootstrap
+                            helper: "Default: kivy"
+                            callback: lambda v: root.set_field("bootstrap", v)
+
+                    SectionHeading:
+                        title: "pyproject.toml"
+                        subtitle: "Live preview and direct editor. Apply & Save validates TOML before writing to disk."
+
+                    RoundedBoxLayout:
+                        orientation: "vertical"
+                        bg_color: app.layer_01
+                        adaptive: [False, True]
+                        padding: dp(20)
+                        spacing: dp(14)
+                        radius: dp(8)
+
+                        CBoxLayout:
+                            orientation: "horizontal"
+                            adaptive: [True, True]
+                            spacing: dp(12)
+
+                            CButtonPrimary:
+                                text: "Apply & Save"
+                                icon: "checkmark"
+                                role: "Large Productive"
+                                on_release: root.apply_raw_toml()
+
+                            ActiveButton:
+                                icon: "copy"
+                                role: "Large Productive"
+                                tooltip_text: "Copy pyproject.toml"
+                                bg_color: app.layer_02
+                                hover_color: app.layer_hover_02
+                                active_color: app.layer_active_02
+                                text_color: app.icon_primary
+                                text_color_hover: app.icon_primary
+                                text_color_focus: app.icon_primary
+                                on_release: root.copy_toml()
+
+                        RoundedBoxLayout:
+                            size_hint: 1, None
+                            height: dp(360)
+                            bg_color: app.field_01
+                            radius: dp(4)
+                            canvas.after:
+                                Color:
+                                    rgba: app.border_strong_01
+                                Line:
+                                    width: dp(0.5)
+                                    points: [self.x, self.y, self.right, self.y]
+
+                            TextInput:
+                                id: raw_toml_editor
+                                text: root.raw_toml
+                                multiline: True
+                                size_hint: 1, 1
+                                padding: [dp(14), dp(12)]
+                                background_normal: ""
+                                background_active: ""
+                                background_color: app.transparent
+                                foreground_color: app.text_primary
+                                cursor_color: app.text_primary
+                                font_name: get_font_name("IBM Plex Mono", "Regular")

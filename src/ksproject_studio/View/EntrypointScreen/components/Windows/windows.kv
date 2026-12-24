@@ -1,0 +1,311 @@
+<Windows>:
+    CBoxLayout:
+        orientation: "vertical"
+        size_hint: 1, 1
+        bg_color: app.background
+        padding: [dp(28), dp(20), dp(28), 0]
+        spacing: dp(14)
+
+        CBoxLayout:
+            orientation: "horizontal"
+            size_hint: 1, None
+            height: dp(56)
+            spacing: dp(16)
+
+            CBoxLayout:
+                orientation: "horizontal"
+                adaptive: [True, True]
+                spacing: dp(16)
+                pos_hint: {"center_y": 0.5}
+
+                CLabelNeutral:
+                    text: "Windows"
+                    style: "heading_05"
+                    typeface: "IBM Plex Mono"
+                    color: app.text_primary
+                    pos_hint: {"center_y": 0.5}
+
+                StatusPill:
+                    text: "Configured" if root.win_enabled else "Not configured"
+                    tone: "success" if root.win_enabled else "neutral"
+                    pos_hint: {"center_y": 0.5}
+
+            Widget:
+                size_hint_x: 1
+
+            ActiveButton:
+                icon: "package"
+                role: "Large Productive"
+                tooltip_text: "Build Windows installer payload"
+                bg_color: app.layer_01
+                hover_color: app.layer_hover_01
+                active_color: app.layer_active_01
+                text_color: app.icon_primary
+                text_color_hover: app.icon_primary
+                text_color_focus: app.icon_primary
+                opacity: 1 if root.project_loaded else 0.35
+                pos_hint: {"center_y": 0.5}
+                on_release:
+                    if root.project_loaded: root.build_app("payload")
+
+            ActiveButton:
+                icon: "build--run"
+                role: "Large Productive"
+                tooltip_text: "Build Windows installer EXE"
+                bg_color: app.support_success
+                text_color: app.text_inverse
+                text_color_focus: app.text_inverse
+                text_color_hover: app.text_inverse
+                active_color: app.support_success_inverse
+                hover_color: app.support_success_inverse
+                opacity: 1 if root.project_loaded else 0.35
+                pos_hint: {"center_y": 0.5}
+                on_release:
+                    if root.project_loaded: root.build_installer()
+
+        CDivider:
+            size_hint: 1, None
+            height: dp(1)
+
+        CTabHeader:
+            id: win_tab_header
+            tab_manager: win_tab_manager
+            adaptive: [True, True]
+            padding: 0
+
+            CTabHeaderItem:
+                selected: True
+                primary_text: "General"
+                icon: "settings"
+                name_tab: "win_general"
+                adaptive: [True, True]
+
+            CTabHeaderItem:
+                primary_text: "Code Signing"
+                icon: "certificate--check"
+                name_tab: "win_signing"
+                adaptive: [True, True]
+
+            CTabHeaderItem:
+                primary_text: "Actions & Installer"
+                icon: "build--run"
+                name_tab: "win_actions"
+                adaptive: [True, True]
+
+        CTabManager:
+            id: win_tab_manager
+            size_hint: 1, 1
+
+            CTab:
+                name: "win_general"
+                ScrollView:
+                    do_scroll_x: False
+                    CBoxLayout:
+                        orientation: "vertical"
+                        adaptive: [False, True]
+                        padding: [0, dp(16), dp(12), dp(64)]
+                        spacing: dp(16)
+
+                        ToggleCard:
+                            label: "Enable [tool.kivy-school.windows]"
+                            helper: "Write Windows MSVC configuration when saving pyproject.toml."
+                            active: root.win_enabled
+                            callback: lambda v: root.set_win("enabled", v)
+
+                        CGridLayout:
+                            cols: 2
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            FieldCard:
+                                label: "Python version"
+                                hint: "3.13.5"
+                                helper: "Cached globally under ~/.kivyschool/python-embed"
+                                text: root.python_version
+                                callback: lambda v: root.set_win("python_version", v)
+
+                            FieldCard:
+                                label: "Publisher (VERSIONINFO CompanyName)"
+                                hint: "Your Company Name"
+                                helper: "Defaults to [project].authors[0].name if blank."
+                                text: root.publisher
+                                callback: lambda v: root.set_win("publisher", v)
+
+                            FieldCard:
+                                label: "Icon path"
+                                hint: "assets/icon.png or icon.ico"
+                                text: root.icon
+                                callback: lambda v: root.set_win("icon", v)
+
+                            FieldCard:
+                                label: "CarbonInstaller path (optional)"
+                                hint: "path/to/CarbonInstaller"
+                                text: root.installer_path
+                                callback: lambda v: root.set_win("installer_path", v)
+
+                            FieldCard:
+                                label: "Pre-build script"
+                                hint: "scripts/win_prebuild.py"
+                                text: root.pre_build
+                                callback: lambda v: root.set_win("pre_build", v)
+
+                            FieldCard:
+                                label: "Post-build script"
+                                hint: "scripts/win_postbuild.py"
+                                text: root.post_build
+                                callback: lambda v: root.set_win("post_build", v)
+
+                        CGridLayout:
+                            cols: 3
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            CheckboxCard:
+                                label: "Byte-compile Python"
+                                helper: "Strip staging path & compile .pyc (-O2)"
+                                active: root.byte_compile_python
+                                callback: lambda v: root.set_win("byte_compile_python", v)
+
+                            CheckboxCard:
+                                label: "Include Tkinter"
+                                helper: "Bundle Tcl/Tk runtime"
+                                active: root.include_tkinter
+                                callback: lambda v: root.set_win("include_tkinter", v)
+
+                            CheckboxCard:
+                                label: "Require Administrator"
+                                helper: "UAC requireAdministrator manifest"
+                                active: root.require_admin
+                                callback: lambda v: root.set_win("require_admin", v)
+
+                        MultilineCard:
+                            label: "Include files"
+                            helper: "Format: dest = src1, src2 (one entry per line)."
+                            hint: "data = LICENSE, PRIVACY, TERMS"
+                            text: root.include_files_text
+                            callback: lambda v: root.set_include_files(v)
+
+            CTab:
+                name: "win_signing"
+                ScrollView:
+                    do_scroll_x: False
+                    CBoxLayout:
+                        orientation: "vertical"
+                        adaptive: [False, True]
+                        padding: [0, dp(16), dp(12), dp(64)]
+                        spacing: dp(16)
+
+                        SectionHeading:
+                            title: "Authenticode Code Signing"
+                            subtitle: "Signs <app>.exe, uninstall.exe, and <app>-setup.exe in order using signtool.exe with SHA-256 + timestamping."
+
+                        ActionCard:
+                            title: "Prefer keeping secrets in .env"
+                            description: "Leave these blank in pyproject.toml and set KSP_SIGN_THUMBPRINT / KSP_SIGN_CERT_FILE / KSP_SIGN_SUBJECT_NAME in the Environment tab."
+                            button_icon: "security"
+                            callback: lambda: root.open_env_tab()
+
+                        CGridLayout:
+                            cols: 2
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            FieldCard:
+                                label: "Certificate thumbprint (sign_cert_thumbprint)"
+                                hint: "SHA-1 thumbprint from cert store / USB token"
+                                text: root.sign_cert_thumbprint
+                                callback: lambda v: root.set_win("sign_cert_thumbprint", v)
+
+                            FieldCard:
+                                label: "Certificate file (sign_cert_file)"
+                                hint: "certs/codesign.pfx"
+                                text: root.sign_cert_file
+                                callback: lambda v: root.set_win("sign_cert_file", v)
+
+                            FieldCard:
+                                label: "Subject name (sign_subject_name)"
+                                hint: "Your Legal Name"
+                                text: root.sign_subject_name
+                                callback: lambda v: root.set_win("sign_subject_name", v)
+
+                            FieldCard:
+                                label: "Timestamp URL (sign_timestamp_url)"
+                                hint: "http://timestamp.digicert.com"
+                                text: root.sign_timestamp_url
+                                callback: lambda v: root.set_win("sign_timestamp_url", v)
+
+                            FieldCard:
+                                label: "Password env var name (sign_password_env)"
+                                hint: "PFX_PASSWORD"
+                                helper: "Name of an env var holding the .pfx password (never the password itself)."
+                                text: root.sign_password_env
+                                callback: lambda v: root.set_win("sign_password_env", v)
+
+            CTab:
+                name: "win_actions"
+                ScrollView:
+                    do_scroll_x: False
+                    CBoxLayout:
+                        orientation: "vertical"
+                        adaptive: [False, True]
+                        padding: [0, dp(16), dp(12), dp(64)]
+                        spacing: dp(16)
+
+                        SectionHeading:
+                            title: "Build Options"
+
+                        CGridLayout:
+                            cols: 2
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            RadioGroupCard:
+                                label: "Build variant"
+                                value: root.build_variant
+                                options: [("release", "Release (GUI)"), ("debug", "Debug (Console)")]
+                                callback: lambda v: setattr(root, "build_variant", v)
+
+                            RadioGroupCard:
+                                label: "Output format"
+                                value: root.build_format
+                                options: [("standalone", "Standalone"), ("directory", "Directory"), ("payload", "Payload")]
+                                callback: lambda v: setattr(root, "build_format", v)
+
+                        CheckboxCard:
+                            label: "Clean build (--clean)"
+                            active: root.clean_build
+                            callback: lambda v: setattr(root, "clean_build", v)
+
+                        FieldCard:
+                            id: inst_override
+                            label: "Installer path override (--installer-path)"
+                            hint: "Optional local CarbonInstaller checkout"
+
+                        CGridLayout:
+                            cols: 2
+                            adaptive: [False, True]
+                            spacing: dp(16)
+
+                            ActionCard:
+                                title: "Build Windows App"
+                                description: "ksproject windows build <variant> --format <fmt>"
+                                button_icon: "build--run"
+                                callback: lambda: root.build_app()
+
+                            ActionCard:
+                                title: "Build Payload for Installer"
+                                description: "Creates payload.zip + metadata.toml + LICENSE/PRIVACY/TERMS."
+                                button_icon: "package"
+                                callback: lambda: root.build_app("payload")
+
+                            ActionCard:
+                                title: "Build CarbonInstaller Setup EXE"
+                                description: "ksproject windows installer <variant>"
+                                button_icon: "certificate--check"
+                                callback: lambda: root.build_installer()
+
+                            ActionCard:
+                                title: "Run Built Executable"
+                                description: "ksproject windows run"
+                                button_icon: "play--filled--alt"
+                                callback: lambda: root.run_app()

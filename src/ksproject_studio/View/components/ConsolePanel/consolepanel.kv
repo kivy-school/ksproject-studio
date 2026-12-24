@@ -1,0 +1,87 @@
+<ConsolePanel>:
+    orientation: "vertical"
+    size_hint: 1, None
+    height: dp(260) if root.expanded else dp(49)
+    bg_color: app.layer_01
+
+    CDivider:
+        size_hint: 1, None
+        height: dp(1)
+
+    CBoxLayout:
+        orientation: "horizontal"
+        size_hint: 1, None
+        height: dp(48)
+        padding: [dp(16), 0, dp(8), 0]
+        spacing: dp(12)
+        bg_color: app.background
+
+        CIcon:
+            icon: "terminal"
+            font_size: sp(18)
+            color: app.icon_primary
+            pos_hint: {"center_y": 0.5}
+
+        CLabelNeutral:
+            text: "Build Console"
+            style: "heading_compact_01"
+            color: app.text_primary
+            pos_hint: {"center_y": 0.5}
+
+        StatusPill:
+            text: root.status_text
+            tone: root.status_tone
+            pos_hint: {"center_y": 0.5}
+
+        Widget:
+            size_hint_x: 1
+
+        ShellIconButton:
+            icon: "stop--filled"
+            role: "Large Productive"
+            tooltip_text: "Stop running command"
+            text_color: app.support_error
+            opacity: 1 if root.running else 0
+            on_release:
+                if root.running: app.cancel_command()
+
+        ShellIconButton:
+            icon: "copy"
+            role: "Large Productive"
+            tooltip_text: "Copy console output"
+            opacity: 1 if root.log_text else 0.35
+            on_release:
+                if root.log_text: root.copy_log()
+
+        ShellIconButton:
+            icon: "trash-can"
+            role: "Large Productive"
+            tooltip_text: "Clear console output"
+            opacity: 1 if root.log_text else 0.35
+            on_release:
+                if root.log_text: root.clear_log()
+
+        ShellIconButton:
+            icon: "chevron--down" if root.expanded else "chevron--up"
+            role: "Large Productive"
+            tooltip_text: "Collapse console" if root.expanded else "Expand console"
+            on_release: root.toggle_expanded()
+
+    ScrollView:
+        id: log_scroll
+        size_hint: 1, 1 if root.expanded else None
+        height: dp(0) if not root.expanded else self.height
+        opacity: 1 if root.expanded else 0
+        do_scroll_x: False
+        bar_width: dp(4)
+
+        CBoxLayout:
+            orientation: "vertical"
+            adaptive: [False, True]
+            padding: [dp(16), dp(12)]
+
+            CLabel:
+                text: root.log_text or "Command output from ksproject will stream here."
+                style: "code_01"
+                typeface: "IBM Plex Mono"
+                color: app.text_primary if root.log_text else app.text_secondary
