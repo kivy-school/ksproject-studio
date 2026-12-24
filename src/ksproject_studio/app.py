@@ -80,7 +80,15 @@ Config.set("graphics", "height", str(_init_h))
 Config.set("graphics", "minimum_width", str(MIN_WIDTH))
 Config.set("graphics", "minimum_height", str(MIN_HEIGHT))
 Config.set("graphics", "resizable", "1")
-Config.set("graphics", "borderless", "0")
+# Windows keeps WS_CAPTION|WS_THICKFRAME via NativeFrame (DWM shadow + Aero Snap).
+# Linux/macOS run borderless=1; Wayland additionally uses SDL custom_titlebar hit-test.
+Config.set("graphics", "borderless", "0" if platform.system() == "Windows" else "1")
+_is_wayland = platform.system() == "Linux" and (
+    os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland"
+    or (bool(os.environ.get("WAYLAND_DISPLAY")) and not os.environ.get("DISPLAY"))
+)
+if _is_wayland:
+    Config.set("graphics", "custom_titlebar", "1")
 Config.set("graphics", "fullscreen", "0")
 Config.set("input", "mouse", "mouse,multitouch_on_demand")
 
@@ -244,8 +252,15 @@ class KsprojectStudioApp(CarbonApp):
                 self.notify("Could not open project", msg, status="Warning")
         self._sync_header()
         start_maximized = bool(config_handler.get("window_maximized", False))
-        if platform.system() == "Windows":
-            self.native_frame.apply(is_dark=self.theme in ("Gray90", "Gray100"))
+        header_widget = (
+            self.entrypoint_view.ids.get("shell_header")
+            if self.entrypoint_view is not None
+            else None
+        )
+        self.native_frame.apply(
+            is_dark=self.theme in ("Gray90", "Gray100"),
+            header_widget=header_widget,
+        )
 
         def _reveal(_dt) -> None:
             self.native_frame.show(maximized=start_maximized)
@@ -317,8 +332,8 @@ class KsprojectStudioApp(CarbonApp):
             btn_max.icon = "copy" if maximized else "maximize"
             btn_max.tooltip_text = "Restore" if maximized else "Maximize"
 
-    def drag_window(self) -> None:
-        self.native_frame.drag_window()
+    def drag_window(self, touch=None) -> None:
+        self.native_frame.drag_window(touch=touch)
 
     def minimize_window(self, *_args) -> None:
         self.native_frame.minimize()
